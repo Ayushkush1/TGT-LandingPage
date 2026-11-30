@@ -23,6 +23,8 @@ export const PAGE_KEYS = {
   portfolio: "portfolioData",
   blog: "blogData",
   media: "mediaData",
+  "privacy-policy": "privacyPolicyData",
+  "terms-of-use": "termsOfUseData",
 } as const satisfies Record<CmsPageSlug, string>;
 
 export const toPageSEO = (seo: CmsPage["seo"]): PageSEO | undefined =>

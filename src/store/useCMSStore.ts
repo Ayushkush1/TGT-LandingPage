@@ -244,6 +244,16 @@ export type PortfolioPageData = PageData<{ main?: Record<string, any> }>;
 export type ContactData = PageData<{ MapSection?: { mapEmbedUrl?: string } & Record<string, any> }>;
 export type BlogPageData = PageData<{}>;
 export type MediaPageData = PageData<{}>;
+export interface LegalPageSectionData {
+  label: string;
+  title: string;
+  highlight: string;
+  description: string;
+  lastUpdated: string;
+  imageUrl?: string;
+  body: string;
+}
+export type LegalPageData = PageData<{ LegalPage?: LegalPageSectionData }>;
 
 export interface CMSState {
   site: SiteData | null;
@@ -259,6 +269,8 @@ export interface CMSState {
   portfolioData: PortfolioPageData | null;
   blogData: BlogPageData | null;
   mediaData: MediaPageData | null;
+  privacyPolicyData: LegalPageData | null;
+  termsOfUseData: LegalPageData | null;
 }
 
 const initialState: CMSState = {
@@ -275,6 +287,8 @@ const initialState: CMSState = {
   portfolioData: null,
   blogData: null,
   mediaData: null,
+  privacyPolicyData: null,
+  termsOfUseData: null,
 };
 
 const cmsStore = createStore<CMSState>()(() => initialState);

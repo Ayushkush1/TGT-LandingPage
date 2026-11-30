@@ -38,7 +38,9 @@ export type CmsPageSlug =
   | "portfolio"
   | "contactUs"
   | "blog"
-  | "media";
+  | "media"
+  | "privacy-policy"
+  | "terms-of-use";
 
 export interface CmsPageSEO {
   title: string;

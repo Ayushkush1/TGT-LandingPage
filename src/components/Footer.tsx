@@ -443,8 +443,8 @@ export const Footer = () => {
         <div className="relative mt-8 flex flex-col md:flex-row items-center justify-between gap-5 text-sm text-white/50">
           <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
             <p>© {new Date().getFullYear()} The Gold Technologies</p>
-            <a href="#" className="hover:text-white transition-colors">Privacy Policy</a>
-            <a href="#" className="hover:text-white transition-colors">Terms of Use</a>
+            <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>
+            <Link href="/terms-of-use" className="hover:text-white transition-colors">Terms of Use</Link>
             <TrustBadges badges={site.badges} />
           </div>
           <button

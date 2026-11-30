@@ -14,6 +14,11 @@ import { GrowthCTA } from "@/components/sections/GrowthCTA";
 import { useCMSStore, type BlogItemData } from "@/store/useCMSStore";
 import { resolveHeadingTag } from "@/lib/cmsData";
 import { parseMarkdownLinks } from "@/utils/text";
+import {
+  ARTICLE_PROSE_CLASSES,
+  useArticleToc,
+  withHeadingIds,
+} from "@/utils/article";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const blogSlug = (title: string) => title.toLowerCase().replace(/\s+/g, "-");
@@ -27,46 +32,6 @@ const splitTitle = (title: string): [string, string] => {
   const cut = Math.max(1, words.length - 3);
   return [words.slice(0, cut).join(" "), words.slice(cut).join(" ")];
 };
-
-/**
- * Adds ids to the article's headings after mount (so server and client HTML match)
- * and tracks which one is being read.
- */
-function useArticleToc(ref: React.RefObject<HTMLElement>, html: string) {
-  const [toc, setToc] = useState<{ id: string; label: string }[]>([]);
-  const [active, setActive] = useState<string | null>(null);
-
-  useEffect(() => {
-    const headings = Array.from(
-      ref.current?.querySelectorAll<HTMLElement>("h2, h3") ?? [],
-    );
-    headings.forEach((h, i) => {
-      if (!h.id) h.id = `section-${i + 1}`;
-    });
-    setToc(
-      headings
-        .map((h) => ({ id: h.id, label: h.textContent?.trim() ?? "" }))
-        .filter((t) => t.label),
-    );
-  }, [ref, html]);
-
-  useEffect(() => {
-    if (!toc.length) return;
-    const onScroll = () => {
-      let current: string | null = null;
-      for (const t of toc) {
-        const el = document.getElementById(t.id);
-        if (el && el.getBoundingClientRect().top < 160) current = t.id;
-      }
-      setActive(current ?? toc[0].id);
-    };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [toc]);
-
-  return { toc, active };
-}
 
 const RelatedCard = ({
   blog,
@@ -119,9 +84,11 @@ export default function BlogPostPage() {
   const related = (section?.blogs ?? []).filter((b) => b !== blog);
 
   // The CMS stores spaces as &nbsp;, which stops normal wrapping.
-  const html = (blog?.contentHtml ?? "").replace(/&nbsp;/g, " ");
+  const html = withHeadingIds(
+    (blog?.contentHtml ?? "").replace(/&nbsp;/g, " "),
+  );
   const articleRef = useRef<HTMLDivElement>(null);
-  const { toc, active } = useArticleToc(articleRef, html);
+  const { toc, active, scrollTo } = useArticleToc(articleRef, html);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
 
@@ -200,6 +167,10 @@ export default function BlogPostPage() {
                           <li key={t.id}>
                             <a
                               href={`#${t.id}`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                scrollTo(t.id);
+                              }}
                               className={
                                 active === t.id
                                   ? "-ml-px flex gap-3 border-l-2 border-[#B8932A] pl-4 py-2 text-sm font-medium text-[#0B0F29]"
@@ -222,7 +193,7 @@ export default function BlogPostPage() {
                   {html ? (
                     <div
                       ref={articleRef}
-                      className="prose prose-lg max-w-none prose-headings:font-semibold prose-headings:tracking-[-0.03em] prose-headings:text-[#0B0F29] prose-headings:scroll-mt-28 prose-h2:text-3xl md:prose-h2:text-4xl prose-h2:mt-16 prose-h3:text-2xl prose-p:text-[#0B0F29]/75 prose-p:leading-[1.8] prose-li:text-[#0B0F29]/75 prose-strong:text-[#0B0F29] prose-a:text-[#0B0F29] prose-a:decoration-[#D4AF37] prose-a:underline-offset-4 hover:prose-a:text-[#B8932A] prose-blockquote:border-l-[#D4AF37] prose-blockquote:font-serif prose-blockquote:italic prose-blockquote:font-normal prose-blockquote:text-2xl prose-blockquote:text-[#0B0F29] prose-img:rounded-[1.25rem] prose-hr:border-[#0B0F29]/10 marker:text-[#B8932A]"
+                      className={ARTICLE_PROSE_CLASSES}
                       dangerouslySetInnerHTML={{ __html: html }}
                     />
                   ) : (

@@ -4,7 +4,11 @@ import { useRef } from "react";
 import { PageHero } from "@/components/sections/PageHero";
 import { usePageSection } from "@/content/usePageSection";
 import type { LegalPageContent } from "@/content/legal";
-import { ARTICLE_PROSE_CLASSES, useArticleToc } from "@/utils/article";
+import {
+  ARTICLE_PROSE_CLASSES,
+  useArticleToc,
+  withHeadingIds,
+} from "@/utils/article";
 import type { HeadingTag } from "@/store/useCMSStore";
 
 function formatLastUpdated(dateStr: string): string {
@@ -32,7 +36,7 @@ export function LegalPage({
   const content = usePageSection(storeKey, "LegalPage", defaults);
 
   const rawHtml = content.body || "";
-  const html = rawHtml.replace(/&nbsp;/g, " ");
+  const html = withHeadingIds(rawHtml.replace(/&nbsp;/g, " "));
 
   const articleRef = useRef<HTMLDivElement>(null);
   const { toc, active, scrollTo } = useArticleToc(articleRef, html);

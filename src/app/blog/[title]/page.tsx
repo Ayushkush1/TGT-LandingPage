@@ -14,7 +14,11 @@ import { GrowthCTA } from "@/components/sections/GrowthCTA";
 import { useCMSStore, type BlogItemData } from "@/store/useCMSStore";
 import { resolveHeadingTag } from "@/lib/cmsData";
 import { parseMarkdownLinks } from "@/utils/text";
-import { ARTICLE_PROSE_CLASSES, useArticleToc } from "@/utils/article";
+import {
+  ARTICLE_PROSE_CLASSES,
+  useArticleToc,
+  withHeadingIds,
+} from "@/utils/article";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const blogSlug = (title: string) => title.toLowerCase().replace(/\s+/g, "-");
@@ -80,7 +84,9 @@ export default function BlogPostPage() {
   const related = (section?.blogs ?? []).filter((b) => b !== blog);
 
   // The CMS stores spaces as &nbsp;, which stops normal wrapping.
-  const html = (blog?.contentHtml ?? "").replace(/&nbsp;/g, " ");
+  const html = withHeadingIds(
+    (blog?.contentHtml ?? "").replace(/&nbsp;/g, " "),
+  );
   const articleRef = useRef<HTMLDivElement>(null);
   const { toc, active, scrollTo } = useArticleToc(articleRef, html);
   const { scrollYProgress } = useScroll();

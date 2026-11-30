@@ -11,8 +11,23 @@ export interface TocItem {
 }
 
 /**
- * Adds ids to the article's headings after mount (so server and client HTML match)
- * and tracks which one is being read.
+ * Gives every <h2>/<h3> without an id a stable `section-N` id inside the HTML string.
+ * Ids added to the DOM after mount are lost whenever React re-applies the HTML,
+ * which left the table of contents pointing at nothing.
+ */
+export function withHeadingIds(html: string): string {
+  let i = 0;
+  return html.replace(/<h([23])(\s[^>]*)?>/gi, (tag, level, attrs = "") => {
+    i += 1;
+    return /\sid\s*=/i.test(attrs)
+      ? tag
+      : `<h${level} id="section-${i}"${attrs}>`;
+  });
+}
+
+/**
+ * Builds the table of contents from the article's headings and tracks which one
+ * is being read. Pass HTML through `withHeadingIds` before rendering it.
  */
 export function useArticleToc(ref: RefObject<HTMLElement | null>, html: string) {
   const [toc, setToc] = useState<TocItem[]>([]);
@@ -32,9 +47,7 @@ export function useArticleToc(ref: RefObject<HTMLElement | null>, html: string) 
       .filter((t) => t.label);
 
     setToc(items);
-    if (items.length > 0 && !active) {
-      setActive(items[0].id);
-    }
+    setActive((current) => current ?? items[0]?.id ?? null);
   }, [ref, html]);
 
   useEffect(() => {

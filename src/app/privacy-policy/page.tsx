@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { SmoothScroll } from "@/components/SmoothScroll";
-import { GrowthCTA } from "@/components/sections/GrowthCTA";
 import { CMSPageData } from "@/components/CMSDataInitializer";
 import { RenderSchema } from "@/components/RenderSchema";
 import { getPageSEO, loadPagesState, pageMetadata } from "@/lib/cms";
@@ -30,7 +29,6 @@ export default async function PrivacyPolicyPage() {
             defaults={privacyPolicyDefault}
             headingTag={resolveHeadingTag(seo?.headingOptions)}
           />
-          <GrowthCTA />
         </main>
         <div className="bg-[#F4F1EA]">
           <Footer />

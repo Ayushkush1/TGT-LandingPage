@@ -250,6 +250,7 @@ export interface LegalPageSectionData {
   highlight: string;
   description: string;
   lastUpdated: string;
+  imageUrl?: string;
   body: string;
 }
 export type LegalPageData = PageData<{ LegalPage?: LegalPageSectionData }>;

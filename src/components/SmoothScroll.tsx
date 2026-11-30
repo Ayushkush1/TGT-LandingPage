@@ -12,16 +12,27 @@ export function SmoothScroll() {
             smoothWheel: true,
             wheelMultiplier: 1,
             touchMultiplier: 2,
+            anchors: { offset: -110 },
         });
 
+        (window as any).lenis = lenis;
+
+        let rafId: number;
         function raf(time: number) {
             lenis.raf(time);
-            requestAnimationFrame(raf);
+            rafId = requestAnimationFrame(raf);
         }
+        rafId = requestAnimationFrame(raf);
 
-        requestAnimationFrame(raf);
+        const resizeObserver = new ResizeObserver(() => {
+            lenis.resize();
+        });
+        resizeObserver.observe(document.body);
 
         return () => {
+            resizeObserver.disconnect();
+            cancelAnimationFrame(rafId);
+            delete (window as any).lenis;
             lenis.destroy();
         };
     }, []);

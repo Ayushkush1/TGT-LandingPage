@@ -8,6 +8,7 @@ export interface LegalPageContent {
   highlight: string;
   description: string;
   lastUpdated: string;
+  imageUrl?: string;
   body: string;
 }
 
@@ -17,6 +18,7 @@ export const privacyPolicyDefault: LegalPageContent = {
   highlight: "Policy",
   description: "",
   lastUpdated: "",
+  imageUrl: "",
   body: "",
 };
 
@@ -26,5 +28,6 @@ export const termsOfUseDefault: LegalPageContent = {
   highlight: "Use",
   description: "",
   lastUpdated: "",
+  imageUrl: "",
   body: "",
 };

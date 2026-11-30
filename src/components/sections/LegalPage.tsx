@@ -24,14 +24,18 @@ interface LegalPageProps {
   headingTag?: HeadingTag;
 }
 
-export function LegalPage({ storeKey, defaults, headingTag = "h1" }: LegalPageProps) {
+export function LegalPage({
+  storeKey,
+  defaults,
+  headingTag = "h1",
+}: LegalPageProps) {
   const content = usePageSection(storeKey, "LegalPage", defaults);
 
   const rawHtml = content.body || "";
   const html = rawHtml.replace(/&nbsp;/g, " ");
 
   const articleRef = useRef<HTMLDivElement>(null);
-  const { toc, active } = useArticleToc(articleRef, html);
+  const { toc, active, scrollTo } = useArticleToc(articleRef, html);
 
   const formattedDate = formatLastUpdated(content.lastUpdated || "");
   const heroFacts = formattedDate ? [`Last updated ${formattedDate}`] : [];
@@ -43,8 +47,18 @@ export function LegalPage({ storeKey, defaults, headingTag = "h1" }: LegalPagePr
         label={content.label || "Legal"}
         top={content.title || ""}
         highlight={content.highlight || ""}
-        description={content.description ? <p>{content.description}</p> : undefined}
+        description={
+          content.description ? <p>{content.description}</p> : undefined
+        }
         secondary={{ label: "Read document", href: "#document" }}
+        image={
+          content.imageUrl
+            ? {
+                src: content.imageUrl,
+                alt: "",
+              }
+            : undefined
+        }
         facts={heroFacts}
         headingTag={headingTag}
       />
@@ -65,6 +79,10 @@ export function LegalPage({ storeKey, defaults, headingTag = "h1" }: LegalPagePr
                     <li key={t.id}>
                       <a
                         href={`#${t.id}`}
+                        onClick={(e) => {
+                          e.preventDefault();
+                          scrollTo(t.id);
+                        }}
                         className={
                           active === t.id
                             ? "-ml-px flex gap-3 border-l-2 border-[#B8932A] pl-4 py-2 text-sm font-medium text-[#0B0F29]"

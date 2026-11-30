@@ -82,7 +82,7 @@ export default function BlogPostPage() {
   // The CMS stores spaces as &nbsp;, which stops normal wrapping.
   const html = (blog?.contentHtml ?? "").replace(/&nbsp;/g, " ");
   const articleRef = useRef<HTMLDivElement>(null);
-  const { toc, active } = useArticleToc(articleRef, html);
+  const { toc, active, scrollTo } = useArticleToc(articleRef, html);
   const { scrollYProgress } = useScroll();
   const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30 });
 
@@ -161,6 +161,10 @@ export default function BlogPostPage() {
                           <li key={t.id}>
                             <a
                               href={`#${t.id}`}
+                              onClick={(e) => {
+                                e.preventDefault();
+                                scrollTo(t.id);
+                              }}
                               className={
                                 active === t.id
                                   ? "-ml-px flex gap-3 border-l-2 border-[#B8932A] pl-4 py-2 text-sm font-medium text-[#0B0F29]"

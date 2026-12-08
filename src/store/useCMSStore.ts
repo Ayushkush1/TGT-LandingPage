@@ -50,6 +50,8 @@ export interface GlobalSEOData {
   searchConsoleId: string | null;
   schema: string | null;
   headingOptions: string;
+  customHeaderScripts?: string | null;
+  customFooterScripts?: string | null;
   socialLinks: { platform: string; url: string }[];
 }
 

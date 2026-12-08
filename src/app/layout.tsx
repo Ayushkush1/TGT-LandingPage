@@ -4,6 +4,7 @@ import "./globals.css";
 import Script from "next/script";
 import { CMSDataInitializer } from "@/components/CMSDataInitializer";
 import { getSite } from "@/lib/cmsServer";
+import { renderCustomHtml } from "@/lib/customScripts";
 import { siteState } from "@/lib/cmsData";
 import { loadPagesState } from "@/lib/cms";
 
@@ -106,6 +107,11 @@ export default async function RootLayout({
             />
           </>
         )}
+        {/* Custom Header Scripts */}
+        {renderCustomHtml(globalSEO?.customHeaderScripts, {
+          headOnly: true,
+          keyPrefix: "custom-head",
+        })}
       </head>
       <body className={`${inter.className} ${playfair.variable}`}>
         {/* GTM Noscript */}
@@ -122,6 +128,11 @@ export default async function RootLayout({
         <CMSDataInitializer initialState={initialCMSState}>
           {children}
         </CMSDataInitializer>
+        {/* Custom Footer Scripts */}
+        {renderCustomHtml(globalSEO?.customFooterScripts, {
+          headOnly: false,
+          keyPrefix: "custom-footer",
+        })}
       </body>
     </html>
   );
